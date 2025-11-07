@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube MP4 Downloader</title>
+  <style>
+    body { background:#111; color:white; text-align:center; padding-top:100px; font-family:Arial; }
+    input { width:300px; padding:10px; border:none; border-radius:5px; }
+    button { background:crimson; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; }
+    button:hover { background:#e64b4b; }
+  </style>
+</head>
+<body>
+  <h1>YouTube MP4 Downloader</h1>
+  <input type="text" id="url" placeholder="Enter YouTube URL" required>
+  <button onclick="downloadVideo()">Download</button>
+  <p id="status"></p>
+
+  <script>
+    async function downloadVideo() {
+      const url = document.getElementById("url").value;
+      const status = document.getElementById("status");
+      status.textContent = "Processing...";
+
+      const formData = new FormData();
+      formData.append("url", url);
+
+      const res = await fetch("/api/download", { method: "POST", body: formData });
+      if (!res.ok) {
+        const data = await res.json();
+        status.textContent = "Error: " + data.error;
+        return;
+      }
+
+      const blob = await res.blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "video.mp4";
+      link.click();
+      status.textContent = "Download complete!";
+    }
+  </script>
+</body>
+</html>
